@@ -3,6 +3,8 @@ version: '3.8'
 networks:
   live_nginx:
     driver: bridge
+  live_database:
+    driver: bridge
 
 services:
   nginx:
@@ -38,6 +40,7 @@ services:
       - 8080:8080
     networks:
       - live_nginx
+      - live_database
     depends_on:
       - postgree
     environment:
@@ -48,9 +51,8 @@ services:
 
 postgree:
   image: postgres:latest
-  container_name: postgreeServer
   networks:
-    - live_nginx
+    - live_database
   ports:
     - "5432:5432"
   environment:
