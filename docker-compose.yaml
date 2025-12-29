@@ -1,16 +1,45 @@
 version: '3.8'
 
 networks:
-  live_net:
+  live_nginx:
     driver: bridge
 
 services:
-  kubenews:
+  nginx:
+    image: nginx
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    depends_on
+      - kubenews01
+      - kubenews02
+    ports:
+      - 8080:80
+    networks:
+      - live_nginx
+
+  kubenews01:
     image: fabricioveronez/kube-news:v1
     ports:
       - 8080:8080
     networks:
-      - live_net
+      - live_nginx
+      - live_database
+    depends_on:
+      - postgree
+    environment:
+      DB_DATABASE: kubenews
+      DB_USERNAME: kubenews
+      DB_PASSWORD: Pg123
+      DB_HOST: postgree
+
+  kubenews02:
+    image: fabricioveronez/kube-news:v1
+    ports:
+      - 8080:8080
+    networks:
+      - live_nginx
+    depends_on:
+      - postgree
     environment:
       DB_DATABASE: kubenews
       DB_USERNAME: kubenews
@@ -21,7 +50,7 @@ postgree:
   image: postgres:latest
   container_name: postgreeServer
   networks:
-    - live_net
+    - live_nginx
   ports:
     - "5432:5432"
   environment:
