@@ -1,0 +1,30 @@
+version: '3.8'
+
+networks:
+  live_net:
+    driver: bridge
+
+services:
+  kubenews:
+    image: fabricioveronez/kube-news:v1
+    ports:
+      - 8080:8080
+    networks:
+      - live_net
+    environment:
+      DB_DATABASE: kubenews
+      DB_USERNAME: kubenews
+      DB_PASSWORD: Pg123
+      DB_HOST: postgree
+
+postgree:
+  image: postgres:latest
+  container_name: postgreeServer
+  networks:
+    - live_net
+  ports:
+    - "5432:5432"
+  environment:
+    POSTGRES_PASSWORD: Pg123
+    POSTGRES_USER: kubenews
+    POSTGRES_DB: kubenews
